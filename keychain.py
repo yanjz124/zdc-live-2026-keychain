@@ -92,6 +92,10 @@ K = 0.11  # perspective: rings seen from below bow upward in the middle
 
 BLACK, WHITE, GRAY, RED = "black", "white", "gray", "red"
 COLORS = (BLACK, WHITE, GRAY, RED)
+# filament order on every layer: background first, small text last (see project_settings)
+PRINT_ORDER = (BLACK, RED, GRAY, WHITE)
+PROCESS_NAME = "0.14mm vZDC keychain @BBL P2S 0.2 nozzle"
+EXTRA_SETTINGS = {}   # last-word overrides of project settings, for other parts built on this writer
 
 
 def dw(y):
@@ -468,7 +472,7 @@ def project_settings(colors, tower=None):
     ps["elefant_foot_compensation"] = "0"
     ps["only_one_wall_first_layer"] = "1"   # one clean bead per thin stroke, not two overlapping
     # background first, small text last: the text beads land against walls that already exist
-    order = [str(FILAMENT_SLOT[c]) for c in (BLACK, RED, GRAY, WHITE) if c in colors]
+    order = [str(FILAMENT_SLOT[c]) for c in PRINT_ORDER if c in colors]
     ps["first_layer_print_sequence"] = order
     ps["other_layers_print_sequence"] = order
     ps["other_layers_print_sequence_nums"] = "1"   # one sequence, used on every layer
@@ -486,10 +490,11 @@ def project_settings(colors, tower=None):
     ps["reduce_crossing_wall"] = "1"   # route travel around parts instead of over them
     # name the process for what it is, so the dropdown does not keep reading "0.10mm Standard"
     parent = ps["print_settings_id"]
-    ps["print_settings_id"] = "0.14mm vZDC keychain @BBL P2S 0.2 nozzle"
+    ps["print_settings_id"] = PROCESS_NAME
     ps["inherits_group"] = [parent] + [""] * (len(colors) + 1)
     tx, ty = tower or (175, 150)   # clear of the keychains, well inside the plate
     ps["wipe_tower_x"], ps["wipe_tower_y"] = [str(tx)], [str(ty)]
+    ps.update(EXTRA_SETTINGS)
     return json.dumps(ps, indent=4)
 
 
