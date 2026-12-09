@@ -170,6 +170,31 @@ python coaster.py --diameter 100 --count 2
 
 Output lands in `out/coaster/`.
 
+### As a keychain
+
+![The tunnel keychain](docs/render_tunnel_keychain.png)
+
+`tunnel_keychain.py` makes a smaller, double-sided version: a 50 mm disc with the artwork inlaid on
+both faces and a loop on top, the same ring boss as the vZDC `orb` top (Ø3.4 mm hole, 2.3 mm of
+material above it, takes an 8 mm split ring). The loop and the outer ring are blue all the way
+through, so the edge reads blue; the rest of the core is white.
+
+```bash
+python tunnel_keychain.py                        # one keychain
+python tunnel_keychain.py --count 12 --preview   # a full plate (12), plus a PNG of the face
+python tunnel_keychain.py --diameter 55          # a little bigger, for more detail in the globe
+```
+
+- **Size**: 50.0 x 57.0 x 4.16 mm at the default diameter.
+- **Printing**: the vZDC keychain's settings as they are (8 mm brim, ironed top, same layer plan),
+  with white in slot 1 and blue in slot 2. One face prints against the plate, mirrored. Color changes
+  happen only on the three layers of each face, so a plate costs about 12 changes, not 42.
+- **Detail**: at 50 mm the finest globe lines are about 0.3 mm, right at what a 0.2 mm nozzle lays,
+  and anything finer is merged into the surrounding color. Go to 55 or 60 mm if the globe loses too
+  much, but a plate then holds 9 (at 55 mm) or 6 (at 60 mm) instead of 12.
+
+Output lands in `out/tunnel_keychain/`.
+
 ## Editing a plate in Bambu Studio
 
 Open the `.3mf` and edit it, then **Save project as**. Do not build a new project and import the
@@ -204,6 +229,7 @@ your `*.local.csv` across by hand (USB, password manager, private message) and i
 | `attendees.csv` | The table of keychains to make |
 | `plates.py` | Packs keychains onto print plates |
 | `coaster.py` | The "I survived the IAD PenFed tunnel" coaster |
+| `tunnel_keychain.py` | The same artwork as a double-sided keychain with a loop |
 | `art/iad_penfed_tunnel.png` | The coaster artwork it traces |
 | `bambu/p2s_0.2_template.json` | P2S 0.2 mm nozzle print settings the 3MF is built from |
 | `fonts/` | B612 and B612 Mono (SIL Open Font License, see `fonts/OFL.txt`) |

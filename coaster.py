@@ -131,7 +131,7 @@ def positions(count, diameter):
     return spots[:count], (3 * cell - 15, 3 * cell - 15)
 
 
-def render_preview(face, disc, path):
+def render_preview(face, disc, path, title="FACE (as seen, printed face down)"):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -149,7 +149,7 @@ def render_preview(face, disc, path):
     x0, y0, x1, y1 = disc.bounds
     ax.set_xlim(x0 - 2, x1 + 2); ax.set_ylim(y0 - 2, y1 + 2)
     ax.set_aspect("equal"); ax.axis("off")
-    ax.set_title("FACE (as seen, printed face down)", fontsize=10)
+    ax.set_title(title, fontsize=10)
     fig.savefig(path, dpi=200, bbox_inches="tight")
     plt.close(fig)
 
