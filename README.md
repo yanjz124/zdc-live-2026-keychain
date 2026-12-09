@@ -138,6 +138,75 @@ python render.py out/carson_b_cb_1652726_orb --all
 dimensioned views, a section through the hole, the layer stack, and a filament table. `render.py`
 writes the renders in `docs/`.
 
+## Coaster: "I survived the IAD PenFed tunnel"
+
+![The coaster](docs/render_coaster.png)
+
+`coaster.py` traces the artwork in `art/iad_penfed_tunnel.png` into vector outlines and builds a
+round two-color coaster from it: a white disc with the blue artwork inlaid flush into the face, cut at
+the outer edge of the artwork's outer ring so that ring becomes the rim ([flat view](docs/coaster_face.png)).
+
+```bash
+pip install pillow scikit-image                  # on top of the keychain's requirements
+python coaster.py                                # one 95 mm coaster
+python coaster.py --count 3 --preview            # a full plate of three, plus a PNG of the face
+python coaster.py --diameter 100 --count 2
+```
+
+- **Size**: 95 mm by default, 4.16 mm thick (the keychain's 30 layers), 0.6 mm chamfer on the back
+  edge. Up to 3 per plate; the purge tower takes the fourth quadrant.
+- **Colors**: slot 1 white (body and background), slot 2 blue. The body has to be white: white PLA is
+  translucent at 0.38 mm, so white over a blue core would look tinted.
+- **Orientation**: decorated face down, mirrored in the model so it reads correctly once flipped. The
+  face comes out as flat as the plate, and all six color changes are in the first three layers;
+  everything above is plain white.
+- **Settings**: the keychain's P2S 0.2 mm profile, except no brim (a 95 mm disc holds on its own and
+  a brim would scar the visible rim) and no ironing (the plain side sits on the table).
+- The thinnest lines in the globe are about 0.6 mm wide at 95 mm, and the tapering tips go finer;
+  anything under 0.3 mm is merged into the surrounding color, as on the keychain. Below about 60 mm
+  more of the globe starts to disappear that way.
+- To use different artwork, replace the PNG with any dark-on-light circular badge; the outermost
+  dark ring sets the cut.
+
+Output lands in `out/coaster/`.
+
+### As a keychain
+
+![The tunnel keychain](docs/render_tunnel_keychain.png)
+
+`tunnel_keychain.py` makes a smaller, double-sided version: a 50 mm disc with the artwork inlaid on
+both faces and a loop on top, the same ring boss as the vZDC `orb` top (Ø3.4 mm hole, 2.3 mm of
+material above it, takes an 8 mm split ring). The loop and the outer ring are blue all the way
+through, so the edge reads blue; the rest of the core is white.
+
+```bash
+python tunnel_keychain.py                        # one keychain
+python tunnel_keychain.py --count 12 --preview   # a full plate (12), plus a PNG of the face
+python tunnel_keychain.py --diameter 55          # a little bigger, for more detail in the globe
+```
+
+- **Size**: 50.0 x 57.0 x 4.16 mm at the default diameter.
+- **Printing**: the vZDC keychain's settings as they are (8 mm brim, ironed top, same layer plan),
+  with white in slot 1 and blue in slot 2. One face prints against the plate, mirrored. Color changes
+  happen only on the three layers of each face, so a plate costs about 12 changes, not 42.
+- **Line widths**: every blue line and white gap on a face is at least 0.42 mm, two beads of a
+  0.2 mm nozzle, so no color has to be laid as a single wobbly bead that the neighboring color then
+  closes over. The traced artwork is adjusted only where it falls short: the sharp points of the
+  globe stripes are blunted, a few thin stripe ends are widened, a few narrow gaps are opened up,
+  and the two plane icons are drawn slightly bolder. About 11 mm2 of the 707 mm2 of blue changes.
+- **Nozzle**: use the 0.2 mm. A 0.4 mm nozzle needs about 0.8 mm per feature (two 0.42 mm beads);
+  at 50 mm the lettering is about 0.85 mm, the rings about 0.75 mm and the globe stripes 0.45 to
+  0.5 mm, so most of the globe would print as single beads or not at all. It would take a disc of
+  about 95 mm (the coaster) for the 0.4 mm nozzle to do this artwork justice.
+- **Bigger**: `--diameter 55` or 60 needs fewer adjustments, but a plate then holds 9 (55 mm) or
+  6 (60 mm) instead of 12.
+
+![Dimensions](docs/render_tunnel_keychain_dims.png)
+
+`render_tunnel.py` draws that dimensioned view from the STLs (needs pyvista).
+
+Output lands in `out/tunnel_keychain/`.
+
 ## Editing a plate in Bambu Studio
 
 Open the `.3mf` and edit it, then **Save project as**. Do not build a new project and import the
@@ -171,6 +240,10 @@ your `*.local.csv` across by hand (USB, password manager, private message) and i
 | `render.py` | The 3D renders |
 | `attendees.csv` | The table of keychains to make |
 | `plates.py` | Packs keychains onto print plates |
+| `coaster.py` | The "I survived the IAD PenFed tunnel" coaster |
+| `tunnel_keychain.py` | The same artwork as a double-sided keychain with a loop |
+| `render_tunnel.py` | Its dimensioned render |
+| `art/iad_penfed_tunnel.png` | The coaster artwork it traces |
 | `bambu/p2s_0.2_template.json` | P2S 0.2 mm nozzle print settings the 3MF is built from |
 | `fonts/` | B612 and B612 Mono (SIL Open Font License, see `fonts/OFL.txt`) |
 | `docs/` | Drawings and renders |
