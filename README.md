@@ -189,9 +189,21 @@ python tunnel_keychain.py --diameter 55          # a little bigger, for more det
 - **Printing**: the vZDC keychain's settings as they are (8 mm brim, ironed top, same layer plan),
   with white in slot 1 and blue in slot 2. One face prints against the plate, mirrored. Color changes
   happen only on the three layers of each face, so a plate costs about 12 changes, not 42.
-- **Detail**: at 50 mm the finest globe lines are about 0.3 mm, right at what a 0.2 mm nozzle lays,
-  and anything finer is merged into the surrounding color. Go to 55 or 60 mm if the globe loses too
-  much, but a plate then holds 9 (at 55 mm) or 6 (at 60 mm) instead of 12.
+- **Line widths**: every blue line and white gap on a face is at least 0.42 mm, two beads of a
+  0.2 mm nozzle, so no color has to be laid as a single wobbly bead that the neighboring color then
+  closes over. The traced artwork is adjusted only where it falls short: the sharp points of the
+  globe stripes are blunted, a few thin stripe ends are widened, a few narrow gaps are opened up,
+  and the two plane icons are drawn slightly bolder. About 11 mm2 of the 707 mm2 of blue changes.
+- **Nozzle**: use the 0.2 mm. A 0.4 mm nozzle needs about 0.8 mm per feature (two 0.42 mm beads);
+  at 50 mm the lettering is about 0.85 mm, the rings about 0.75 mm and the globe stripes 0.45 to
+  0.5 mm, so most of the globe would print as single beads or not at all. It would take a disc of
+  about 95 mm (the coaster) for the 0.4 mm nozzle to do this artwork justice.
+- **Bigger**: `--diameter 55` or 60 needs fewer adjustments, but a plate then holds 9 (55 mm) or
+  6 (60 mm) instead of 12.
+
+![Dimensions](docs/render_tunnel_keychain_dims.png)
+
+`render_tunnel.py` draws that dimensioned view from the STLs (needs pyvista).
 
 Output lands in `out/tunnel_keychain/`.
 
@@ -230,6 +242,7 @@ your `*.local.csv` across by hand (USB, password manager, private message) and i
 | `plates.py` | Packs keychains onto print plates |
 | `coaster.py` | The "I survived the IAD PenFed tunnel" coaster |
 | `tunnel_keychain.py` | The same artwork as a double-sided keychain with a loop |
+| `render_tunnel.py` | Its dimensioned render |
 | `art/iad_penfed_tunnel.png` | The coaster artwork it traces |
 | `bambu/p2s_0.2_template.json` | P2S 0.2 mm nozzle print settings the 3MF is built from |
 | `fonts/` | B612 and B612 Mono (SIL Open Font License, see `fonts/OFL.txt`) |

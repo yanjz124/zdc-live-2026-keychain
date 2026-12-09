@@ -17,7 +17,7 @@ import os
 
 import manifold3d as m3d
 from shapely import affinity
-from shapely.geometry import Point
+from shapely.geometry import Point, Polygon
 from shapely.ops import unary_union
 
 import coaster as co
@@ -30,11 +30,72 @@ BOSS_R = 4.0         # the loop: same boss as the vZDC "orb" top, takes an 8 mm 
 HOLE_D = kc.HOLE_D   # 3.4 mm, a doubled 1.2 mm split-ring wire
 LOOP_REACH = 3.0     # boss centre sits this far above the disc edge
 RING_FRAC = 15 / 488  # the artwork's outer ring, as a fraction of its outer radius (from the image)
+# Narrowest line or gap allowed on a face: two beads of a 0.2 mm nozzle. Anything thinner can print
+# as a single wobbly bead, or not at all, and the neighbouring color closes over it.
+MIN_WIDTH = 0.42
+
+
+def _opening(g, r):
+    return g.buffer(-r, quad_segs=8).buffer(r, quad_segs=8)
+
+
+def _thin(g, r, floor):
+    """Pieces of g narrower than 2r, ignoring the hairline differences the opening leaves along
+    every edge (pieces under `floor` thick)."""
+    return [p for p in kc._polys(g.difference(_opening(g, r))) if not p.buffer(-floor).is_empty]
+
+
+TIP = 1.2   # a thin piece shorter than this is a pointed corner, not a line
+
+
+def _length(p):
+    return p.length / 2          # half the perimeter: about the length of a long thin piece
+
+
+ICON = 3.0  # an island smaller than this (the two planes) is an icon, made bolder rather than trimmed
+
+
+def _bolden(p, r):
+    """Grow a small icon just enough that nothing in it is thinner than 2r, so its wings and tail
+    keep their shape instead of being cut back like the corners of a big shape."""
+    x0, y0, x1, y1 = p.bounds
+    if max(x1 - x0, y1 - y0) >= ICON:
+        return p
+    for grow in (0.02, 0.04, 0.06, 0.08, 0.10, 0.12, 0.14, 0.16, 0.18, 0.20):
+        g = p.buffer(grow, quad_segs=8)
+        if not _thin(g, r, 0.06):
+            return g
+    return g
+
+
+def thicken(face, region, wmin=MIN_WIDTH):
+    """Bring every blue line and white gap up to wmin without changing the drawing more than needed.
+
+    Small icons are drawn bolder first. Pointed corners (short thin pieces) are blunted: a blue point is cut back, a white wedge between
+    two blue shapes is filled. Real thin lines (long thin pieces) are widened instead: a blue line
+    grows, a white gap is opened up by trimming the blue on both sides of it.
+    """
+    r = wmin / 2
+    blue = unary_union([_bolden(p, r) for p in kc._polys(face[BLUE])])
+    for _ in range(3):
+        thin = _thin(blue, r, 0.06)
+        grow = [p.buffer(0.6 * r, quad_segs=8) for p in thin if _length(p) >= TIP]
+        cut = [p for p in thin if _length(p) < TIP]
+        blue = unary_union([blue] + grow).difference(unary_union(cut) if cut else Polygon())
+        blue = blue.intersection(region)
+        gaps = _thin(region.difference(blue), r, 0.03)
+        fill = [p for p in gaps if _length(p) < TIP]
+        widen = [p.buffer(0.6 * r, quad_segs=8) for p in gaps if _length(p) >= TIP]
+        blue = unary_union([blue] + fill).difference(unary_union(widen) if widen else Polygon())
+        blue = blue.intersection(region)
+    blue = kc.clean(blue)
+    return kc.merge_slivers({WHITE: kc.clean(region.difference(blue)), BLUE: blue})
 
 
 def shapes(diameter):
     """Face layers {color: region} as seen, the outline, and the through-blue core region."""
     face, disc = co.face_layers(diameter)
+    face = thicken(face, disc)
     R = diameter / 2
     cy = R + LOOP_REACH
     boss = Point(0, cy).buffer(BOSS_R, quad_segs=32)
